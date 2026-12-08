@@ -1,0 +1,16 @@
+# Bygg
+target/
+out/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Lokala hemligheter: token får aldrig checkas in
+.env
+*.env
+application-local.properties
+
+# Operativsystem
+.DS_Store
+Thumbs.db
