@@ -32,5 +32,5 @@ Ett riktigt exempel på TimeEdits JSON finns i `src/test/resources/timeedit/exem
 ## Arbetssätt i Git
 
 - `main` tar bara emot pull requests.
-- En gren per uppgift, t.ex. `timeedit-hamtning`.
+- En branch per uppgift, t.ex. `timeedit-hamtning`.
 - Någon annan granskar varje pull request innan den slås ihop med "Squash and merge".
