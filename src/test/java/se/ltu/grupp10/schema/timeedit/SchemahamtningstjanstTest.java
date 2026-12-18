@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.RestClient;
+import se.ltu.grupp10.schema.model.Kalenderhandelse;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -37,12 +38,13 @@ class SchemahamtningstjanstTest {
         assertThat(handelser).hasSize(4);
 
         Kalenderhandelse forsta = handelser.get(0);
-        assertThat(forsta.timeEditId()).isEqualTo("1234809");
-        assertThat(forsta.titel()).isEqualTo("Seminarium – D0023E. Forskningsmetoder inom informationssystem");
-        assertThat(forsta.startTid()).isEqualTo(LocalDateTime.of(2026, 12, 9, 16, 30));
-        assertThat(forsta.slutTid()).isEqualTo(LocalDateTime.of(2026, 12, 9, 18, 0));
-        assertThat(forsta.plats()).isEqualTo("Zoom");
-        assertThat(forsta.detaljer()).contains("Diana Chroneer", "https://ltu-se.zoom.us/j/138791984");
+        assertThat(forsta.getTimeeditId()).isEqualTo("1234809");
+        assertThat(forsta.getKurskod()).isEqualTo("D0023E");
+        assertThat(forsta.getTitel()).isEqualTo("Seminarium – D0023E. Forskningsmetoder inom informationssystem");
+        assertThat(forsta.getStart()).isEqualTo(LocalDateTime.of(2026, 12, 9, 16, 30));
+        assertThat(forsta.getSlut()).isEqualTo(LocalDateTime.of(2026, 12, 9, 18, 0));
+        assertThat(forsta.getPlats()).isEqualTo("Zoom");
+        assertThat(forsta.getBeskrivning()).contains("Diana Chroneer", "https://ltu-se.zoom.us/j/138791984");
     }
 
     @Test

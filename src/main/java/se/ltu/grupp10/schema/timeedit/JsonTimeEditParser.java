@@ -3,6 +3,7 @@ package se.ltu.grupp10.schema.timeedit;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
+import se.ltu.grupp10.schema.model.Kalenderhandelse;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -10,10 +11,16 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Component
 public class JsonTimeEditParser implements TimeEditParser {
+
+    private static final Pattern KURSKOD_PATTERN =
+            Pattern.compile("\\b[A-Z]{1,4}\\d{3}[A-Z0-9]*\\b");
 
     private final ObjectMapper objectMapper;
 
@@ -63,15 +70,18 @@ public class JsonTimeEditParser implements TimeEditParser {
                 String plats = hamtaKolumn(columns, kolumnIndex, "Plats, Lokal");
                 String larare = hamtaKolumn(columns, kolumnIndex, "Anställd, Student");
                 String moteslank = hamtaKolumn(columns, kolumnIndex, "Möteslänk");
+                String kurskod = extraheraKurskod(kurs);
 
-                handelser.add(new Kalenderhandelse(
+                Kalenderhandelse handelse = new Kalenderhandelse(
                         id,
+                        kurskod,
                         byggTitel(kurs, aktivitet),
                         startTid,
                         slutTid,
-                        plats,
-                        byggDetaljer(kurs, larare, moteslank)
-                ));
+                        plats
+                );
+                handelse.setBeskrivning(byggBeskrivning(kurs, larare, moteslank));
+                handelser.add(handelse);
             }
 
             if (handelser.isEmpty()) {
@@ -88,6 +98,14 @@ public class JsonTimeEditParser implements TimeEditParser {
 
     protected boolean arSchemahandelse(String aktivitet, String kurs) {
         return !aktivitet.isBlank() || !kurs.isBlank();
+    }
+
+    private String extraheraKurskod(String kurs) {
+        if (kurs == null || kurs.isBlank()) {
+            return "";
+        }
+        Matcher matcher = KURSKOD_PATTERN.matcher(kurs.toUpperCase(Locale.ROOT));
+        return matcher.find() ? matcher.group() : "";
     }
 
     private Map<String, Integer> byggKolumnIndex(JsonNode headersNode) {
@@ -122,7 +140,7 @@ public class JsonTimeEditParser implements TimeEditParser {
         return !aktivitet.isBlank() ? aktivitet : kurs;
     }
 
-    private String byggDetaljer(String kurs, String larare, String moteslank) {
+    private String byggBeskrivning(String kurs, String larare, String moteslank) {
         List<String> delar = new ArrayList<>();
         if (!kurs.isBlank()) {
             delar.add("Kurs: " + kurs);

@@ -1,5 +1,6 @@
 package se.ltu.grupp10.schema.timeedit;
 
+
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -38,9 +39,28 @@ public class RestClientTimeEditKlient implements TimeEditKlient {
             if (uri.getHost() == null || (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme))) {
                 throw new TimeEditException("Ogiltig TimeEdit-URL: " + url);
             }
-            return uri;
+            return normaliseraTillJsonUri(uri);
         } catch (IllegalArgumentException ex) {
             throw new TimeEditException("Ogiltig TimeEdit-URL: " + url, ex);
         }
+    }
+
+    private URI normaliseraTillJsonUri(URI uri) {
+    String path = uri.getRawPath();
+    if (path == null || !path.endsWith(".html")) {
+        return uri;
+    }
+    String nyPath = path.substring(0, path.length() - ".html".length()) + ".json";
+    try {
+        return new URI(
+                uri.getScheme(),
+                uri.getRawAuthority(),
+                nyPath,
+                uri.getRawQuery(),
+                uri.getRawFragment()
+        );
+    } catch (java.net.URISyntaxException ex) {
+        throw new TimeEditException("Kunde inte omvandla TimeEdit-URL till JSON: " + uri, ex);
+    }
     }
 }
