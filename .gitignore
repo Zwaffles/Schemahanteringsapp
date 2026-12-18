@@ -14,3 +14,6 @@ application-local.properties
 # Operativsystem
 .DS_Store
 Thumbs.db
+
+# Lokal data, t.ex. kopplingstabellen
+data/
