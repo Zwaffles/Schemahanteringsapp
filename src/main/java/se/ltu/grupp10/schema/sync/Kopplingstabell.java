@@ -26,13 +26,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * Nyckeln är Canvas-kalendern (t.ex. "user_1234" eller "course_21649") plus TimeEdit-id.
  * Samma TimeEdit-händelse kan alltså föras över till flera kalendrar utan att de blandas ihop,
  * vilket behövs när vi först testar mot vår egen kalender och sedan mot en kurs.
- *
- * Tabellen sparas som JSON i en fil så att den finns kvar efter omstart:
- * <pre>
- * {
- *   "user_1234": { "1234809": "98765", "1234811": "98766" }
- * }
- * </pre>
  */
 @Component
 public class Kopplingstabell {
@@ -88,8 +81,6 @@ public class Kopplingstabell {
                 franFil.forEach((kontext, lista) -> kopplingar.put(kontext, new ConcurrentHashMap<>(lista)));
             }
         } catch (IOException e) {
-            // Hellre stoppa starten än att fortsätta med en tom tabell: då skulle alla redan
-            // överförda händelser skapas en gång till som dubbletter i Canvas.
             throw new IllegalStateException("Kunde inte läsa kopplingstabellen från " + fil.toAbsolutePath()
                     + ". Rätta eller ta bort filen och starta om.", e);
         }
@@ -99,8 +90,7 @@ public class Kopplingstabell {
         try {
             Path mapp = fil.toAbsolutePath().getParent();
             Files.createDirectories(mapp);
-            // Skriv först till en tillfällig fil och flytta sedan, så att en krasch mitt i
-            // skrivningen aldrig lämnar en halvskriven kopplingstabell.
+
             Path tillfallig = Files.createTempFile(mapp, "kopplingstabell", ".tmp");
             json.writeValue(tillfallig.toFile(), kopplingar);
             try {
